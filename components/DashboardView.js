@@ -102,13 +102,15 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
         <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
           <div className="text-[11px] text-slate-400">Täthet</div>
           <div className="text-sm font-bold text-white mt-0.5">
-            {typeof sw.density === "number" ? `${sw.density} p/cm³` : "—"}
+                  {typeof sw.density === "number" ? `${sw.density.toFixed(1).replace(".", ",")} p/cm³` : "—"}
+
           </div>
         </div>
         <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
           <div className="text-[11px] text-slate-400">Bz (riktning)</div>
           <div className={bzColor}>
-            {typeof sw.bz === "number" ? `${sw.bz} nT` : "—"}
+          {typeof sw.bz === "number" ? `${sw.bz.toFixed(1).replace(".", ",")} nT` : "—"}
+
           </div>
         </div>
       </div>
@@ -149,7 +151,7 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
+        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800 text-center">
           <div>
             <div className="text-[11px] text-slate-400">Astron. mörker</div>
             <div className="text-xs font-semibold text-white mt-0.5">
@@ -163,10 +165,19 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
             </div>
           </div>
           <div>
+            <div className="text-[11px] text-slate-400">Solnedgång</div>
+            <div className="text-xs font-semibold text-orange-300 mt-0.5">
+              {astroData.solnedgang || "—"}
+            </div>
+          </div>
+          <div>
             <div className="text-[11px] text-slate-400">Soluppgång</div>
             <div className="text-xs font-semibold text-amber-300 mt-0.5">
-              {astroData.soluppgang}
+              {astroData.soluppgang || "—"}
             </div>
+          </div>
+        </div>
+
           </div>
         </div>
       </section>
