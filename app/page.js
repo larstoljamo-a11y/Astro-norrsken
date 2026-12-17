@@ -103,7 +103,8 @@ export default function Home() {
         <header className="flex items-center justify-between gap-2">
           <div>
             <h1 className={isCameraTab ? "text-xl font-bold text-red-500" : "text-xl font-bold text-white"}>Astro & Norrsken</h1>
-            <p className={isCameraTab ? "text-xs text-red-500/70" : "text-xs text-slate-400"}>Norrsken, stjärnor & S25-guide</p>
+                      <p className={isCameraTab ? "text-xs text-red-500/70" : "text-xs text-slate-400"}>Norrsken, stjärnor & mobilguide</p>
+
           </div>
           {places.length > 0 && (
             <button onClick={() => setShowAddPlace(!showAddPlace)} className={isCameraTab ? "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-red-950/40 border-red-800/60 text-red-400" : "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-slate-900 border-slate-700 text-emerald-400 hover:bg-slate-800"}>
@@ -129,7 +130,8 @@ export default function Home() {
         {activePlace && (
           <>
             <nav className={isCameraTab ? "grid grid-cols-2 gap-2 p-1.5 rounded-2xl border bg-neutral-950 border-red-900/60" : "grid grid-cols-2 gap-2 p-1.5 rounded-2xl border bg-slate-900 border-slate-800"}>
-              <button onClick={() => setTab("dashboard")} className={!isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow" : "py-3 rounded-xl text-sm font-semibold text-red-500/70 hover:text-red-400"}>🌌 Himlen nu</button>
+                          <button onClick={() => setTab("camera")} className={isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-red-900/80 text-red-100 border border-red-600/60" : "py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"}>📷 Kameraguide</button>
+
               <button onClick={() => setTab("camera")} className={isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-red-900/80 text-red-100 border border-red-600/60" : "py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"}>📷 Kameraguide (S25)</button>
             </nav>
             {tab === "dashboard" && <DashboardView activePlace={activePlace} astroData={astroData} loadingData={loadingData} onRefresh={() => loadAstroData(activePlace, true)} />}
