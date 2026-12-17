@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 
 const STORAGE_PLACES = "astro_norrsken_places_v1";
 const STORAGE_CACHE = "astro_norrsken_cache_v1";
-const CACHE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minuter
+const CACHE_MAX_AGE_MS = 30 * 60 * 1000;
 
 const S25_GUIDES = {
   milkyway: {
@@ -15,7 +15,7 @@ const S25_GUIDES = {
       focus: "Manuell 0.8 (Oändligt)",
       kelvin: "3900K",
       lens: "1x Huvudkamera (23mm f/1.7)",
-      tip: "Använd 2 sek timer eller S-Pen så kameran inte skakar. Stäng av bildstabilisering (OIS) om du använder Pro-läge på stativ.",
+      tip: "Använd 2 sek timer eller S-Pen så kameran inte skakar. Stäng av OIS i Pro-läge på stativ.",
     },
     handheld: {
       shutter: "1/4 – 1/2 sek",
@@ -23,7 +23,7 @@ const S25_GUIDES = {
       focus: "Manuell 0.8 (Oändligt)",
       kelvin: "3900K",
       lens: "1x Huvudkamera (23mm f/1.7)",
-      tip: "Vintergatan kräver egentligen stativ. Luta mobilen stadigt mot en sten, biltak eller ryggsäck för bästa resultat.",
+      tip: "Vintergatan kräver egentligen stativ. Luta mobilen stadigt mot en sten eller biltak.",
     },
   },
   aurora: {
@@ -34,7 +34,7 @@ const S25_GUIDES = {
       focus: "Manuell 0.8 (Oändligt)",
       kelvin: "4000K",
       lens: "1x Huvudkamera eller 0.6x Ultravidvinkel",
-      tip: "Dansar norrskenet snabbt? Korta slutartiden till 2–3 sek så blir gardinerna skarpa istället för en grön dimma.",
+      tip: "Dansar norrskenet snabbt? Korta slutartiden till 2–3 sek så blir gardinerna skarpa.",
     },
     handheld: {
       shutter: "1/4 – 1/2 sek",
@@ -53,7 +53,7 @@ const S25_GUIDES = {
       focus: "Manuell 0.8 – 1.0 (Oändligt)",
       kelvin: "4800K",
       lens: "3x eller 5x Teleobjektiv",
-      tip: "Månen är starkt belyst av solen! Sänk exponeringen rejält tills kratrarna framträder tydligt.",
+      tip: "Månen är starkt belyst av solen. Sänk exponeringen rejält tills kratrarna syns tydligt.",
     },
     handheld: {
       shutter: "1/500 – 1/1000 sek",
@@ -61,7 +61,7 @@ const S25_GUIDES = {
       focus: "Autofokus (tryck på månen) eller 0.8",
       kelvin: "4800K",
       lens: "3x eller 5x Teleobjektiv",
-      tip: "Snabb slutartid gör att du kan fota månen knivskarpt på fri hand utan skakningsoskärpa.",
+      tip: "Snabb slutartid gör att du kan fota månen knivskarpt på fri hand.",
     },
   },
   bluehour: {
@@ -72,7 +72,7 @@ const S25_GUIDES = {
       focus: "Autofokus på förgrunden",
       kelvin: "4500K – 5200K",
       lens: "1x Huvudkamera eller 0.6x Vidvinkel",
-      tip: "Lågt ISO ger helt brusfria landskapsbilder med djupblå himmel och varma ljus.",
+      tip: "Lågt ISO ger helt brusfria landskapsbilder med djupblå himmel.",
     },
     handheld: {
       shutter: "1/30 – 1/60 sek",
@@ -101,11 +101,9 @@ export default function Home() {
   const [loadingData, setLoadingData] = useState(false);
   const [copiedType, setCopiedType] = useState(null);
 
-  // Kameraguide state
   const [motive, setMotive] = useState("aurora");
   const [stability, setStability] = useState("tripod");
 
-  // Läs sparade platser vid start
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_PLACES) || "[]");
@@ -126,7 +124,6 @@ export default function Home() {
 
   const activePlace = places.find((p) => p.id === selectedId) || null;
 
-  // Hämta astro-data (med 30 min cache)
   const loadAstroData = useCallback(async (place, force = false) => {
     if (!place) return;
     const cacheKey = `${place.lat.toFixed(3)}_${place.lon.toFixed(3)}`;
@@ -174,7 +171,6 @@ export default function Home() {
     }
   }, [activePlace, loadAstroData]);
 
-  // GPS-position
   const handleUseGps = () => {
     setGpsStatus("loading");
     if (!navigator.geolocation) {
@@ -216,7 +212,6 @@ export default function Home() {
     );
   };
 
-  // Sök ort via Open-Meteo Geocoding
   const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
@@ -248,11 +243,9 @@ export default function Home() {
       return;
     }
     const isFirst = places.length === 0;
-    const label = item.admin1 ? `${item.name} (${item.admin1})` : item.name;
     const newPlace = {
       id,
       name: item.name,
-      label,
       lat: Number(item.latitude.toFixed(4)),
       lon: Number(item.longitude.toFixed(4)),
       favorite: isFirst,
@@ -293,26 +286,29 @@ export default function Home() {
     astroData.mane_upplyst_procent > 40 &&
     (motive === "milkyway" || motive === "aurora");
 
+  const mainClass = isCameraTab
+    ? "min-h-screen pb-12 bg-black text-red-400"
+    : "min-h-screen pb-12 bg-slate-950 text-slate-100";
+
+  const titleClass = isCameraTab
+    ? "text-xl font-bold tracking-tight text-red-500"
+    : "text-xl font-bold tracking-tight text-white";
+
+  const subClass = isCameraTab
+    ? "text-xs text-red-500/70"
+    : "text-xs text-slate-400";
+
+  const addBtnClass = isCameraTab
+    ? "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-red-950/40 border-red-800/60 text-red-400"
+    : "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-slate-900 border-slate-700 text-emerald-400 hover:bg-slate-800";
+
   return (
-    <main
-      className={`min-h-screen pb-12 transition-colors duration-300 ${
-        isCameraTab
-          ? "bg-black text-red-400"
-          : "bg-slate-950 text-slate-100"
-      }`}
-    >
+    <main className={mainClass}>
       <div className="max-w-lg mx-auto px-4 pt-5 space-y-5">
-        {/* TOPPBAR */}
         <header className="flex items-center justify-between gap-2">
           <div>
-            <h1
-              className={`text-xl font-bold tracking-tight ${
-                isCameraTab ? "text-red-500" : "text-white"
-              }`}
-            >
-              Astro & Norrsken
-            </h1>
-            <p
-              className={`text-xs ${
-                isCameraTab ? "text-red-500/70" : "text-slate-400"
-              }`}
+            <h1 className={titleClass}>Astro & Norrsken</h1>
+            <p className={subClass}>Norrsken, stjärnor & S25-guide</p>
+          </div>
+          {places.length > 0 && (
+            <button onClick={() => setShowAddPlace(!showAddPlace)} className={addBtnClass}>
