@@ -134,8 +134,7 @@ export default function Home() {
             </nav>
 
 
-              <button onClick={() => setTab("camera")} className={isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-red-900/80 text-red-100 border border-red-600/60" : "py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"}>📷 Kameraguide (S25)</button>
-            </nav>
+
             {tab === "dashboard" && <DashboardView activePlace={activePlace} astroData={astroData} loadingData={loadingData} onRefresh={() => loadAstroData(activePlace, true)} />}
             {tab === "camera" && <CameraGuide moonIllumination={astroData?.mane_upplyst_procent} />}
           </>
