@@ -131,12 +131,7 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
           <span>📷 Öppna Kamera-app</span>
           <input type="file" accept="image/*" capture="environment" className="hidden" />
         </label>
-
-      </div>
-    </div>
-  );
-}
-        <details className={isRed ? "mt-2 rounded-xl bg-red-950/20 border border-red-900/40 text-xs text-red-300/90" : "mt-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300"}>
+   <details className={isRed ? "mt-2 rounded-xl bg-red-950/20 border border-red-900/40 text-xs text-red-300/90" : "mt-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300"}>
           <summary className={isRed ? "p-3 font-semibold text-red-300 cursor-pointer select-none" : "p-3 font-semibold text-slate-300 cursor-pointer select-none"}>
             Tips: delad skärm
           </summary>
@@ -146,4 +141,9 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
             <li>Ställ in slutartid, ISO, fokus och Kelvin i lugn och ro. Stäng delningen genom att dra linjen mellan apparna hela vägen till kanten, så kameran blir helskärm igen när du fotar.</li>
           </ol>
         </details>
+      </div>
+    </div>
+  );
+}
+     
 
