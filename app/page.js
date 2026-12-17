@@ -126,8 +126,7 @@ export default function Home() {
     );
   };
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
+  const handleSearch = async () => {
     if (!searchQuery.trim()) return;
     setSearching(true);
     setSearchResults([]);
@@ -269,3 +268,5 @@ export default function Home() {
 
             <div className="text-center text-xs text-slate-500">eller sök ort</div>
 
+            <div className="flex gap-2">
+              <input
