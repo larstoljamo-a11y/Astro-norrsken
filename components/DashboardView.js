@@ -178,7 +178,7 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
           </div>
         </div>
 
-          </div>
+       
         </div>
       </section>
 
