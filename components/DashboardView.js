@@ -60,13 +60,15 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
         <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <div className="text-xs text-slate-400">Kp-index nu</div>
           <div className="text-2xl font-bold text-white">
-            {astroData.kp !== null ? astroData.kp.toFixed(1).replace(".", ",") : "—"}
+          {typeof astroData.kp === "number" ? astroData.kp.toFixed(1).replace(".", ",") : "—"}
+
           </div>
           <div className="text-xs text-emerald-400">
             Max ikväll:{" "}
-            {astroData.kp_ikvall_max !== null
+            {typeof astroData.kp_ikvall_max === "number"
               ? astroData.kp_ikvall_max.toFixed(1).replace(".", ",")
               : "—"}
+
           </div>
         </div>
 
