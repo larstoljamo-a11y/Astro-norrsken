@@ -127,6 +127,11 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
         <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300"}>
           💡 <strong>Tips:</strong> {guide.tip}
         </div>
+                    <label className={isRed ? "mt-2 w-full py-3.5 rounded-xl border border-red-600/70 bg-red-900/80 text-red-100 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition" : "mt-2 w-full py-3.5 rounded-xl border border-emerald-500/60 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow active:scale-95 transition"}>
+          <span>📷 Öppna Kamera-app</span>
+          <input type="file" accept="image/*" capture="environment" className="hidden" />
+        </label>
+
       </div>
     </div>
   );
