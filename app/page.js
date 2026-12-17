@@ -17,6 +17,8 @@ export default function Home() {
   const [tab, setTab] = useState("dashboard");
   const [astroData, setAstroData] = useState(null);
   const [loadingData, setLoadingData] = useState(false);
+    const [redMode, setRedMode] = useState(false);
+
 
   useEffect(() => {
     try {
@@ -27,6 +29,8 @@ export default function Home() {
         setSelectedId(fav.id);
       }
     } catch {}
+        if (localStorage.getItem("astro_red_mode") === "true") setRedMode(true);
+
     setLoadedStorage(true);
   }, []);
 
@@ -95,7 +99,8 @@ export default function Home() {
   };
 
   if (!loadedStorage) return null;
-  const isCameraTab = tab === "camera";
+  const isCameraTab = tab === "camera" && redMode;
+
 
   return (
     <main className={isCameraTab ? "min-h-screen pb-12 bg-black text-red-400" : "min-h-screen pb-12 bg-slate-950 text-slate-100"}>
@@ -138,7 +143,8 @@ export default function Home() {
 
 
             {tab === "dashboard" && <DashboardView activePlace={activePlace} astroData={astroData} loadingData={loadingData} onRefresh={() => loadAstroData(activePlace, true)} />}
-            {tab === "camera" && <CameraGuide moonIllumination={astroData?.mane_upplyst_procent} />}
+            {tab === "camera" && <CameraGuide moonIllumination={astroData?.mane_upplyst_procent} redMode={redMode} onToggleRedMode={setRedMode} />}
+
           </>
         )}
       </div>
