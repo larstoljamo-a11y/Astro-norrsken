@@ -60,3 +60,74 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
   const guide = GUIDES[motive][stability];
   const focusText = motive === "sport" || motive === "landscape" || motive === "bluehour" ? "Autofokus (AF-C / Tryck på motivet)" : phoneInfo.focus;
   const moonWarning = typeof moonIllumination === "number" && moonIllumination > 40 && (motive === "milkyway" || motive === "aurora");
+  return (
+    <div className="space-y-4">
+      <div className={isRed ? "p-3.5 rounded-xl bg-red-950/30 border border-red-900/50 flex items-center justify-between gap-3" : "p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3"}>
+        <div className={isRed ? "text-xs text-red-400" : "text-xs text-slate-300"}>
+          {isRed ? "Mörkrött nattläge aktivt (bevarar mörkerseende)" : "Standardläge (tydlig läsbarhet)"}
+        </div>
+        <button onClick={toggleMode} className={isRed ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900 text-red-100 border border-red-600 shrink-0" : "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white border border-slate-700 hover:border-red-500 shrink-0"}>
+          {isRed ? "Nattläge: PÅ" : "Nattläge: AV"}
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        <div className={isRed ? "text-xs font-semibold uppercase tracking-wider text-red-500/70" : "text-xs font-semibold uppercase tracking-wider text-slate-400"}>1. Välj mobil</div>
+        <div className="grid grid-cols-2 gap-2">
+          {Object.entries(PHONES).map(([key, item]) => (
+            <button key={key} onClick={() => setPhone(key)} className={phone === key ? (isRed ? "p-3 rounded-xl border text-left text-xs font-semibold bg-red-950 border-red-500 text-red-200" : "p-3 rounded-xl border text-left text-xs font-semibold bg-emerald-950/60 border-emerald-500 text-white") : (isRed ? "p-3 rounded-xl border text-left text-xs font-semibold bg-neutral-950 border-red-950 text-red-500/70" : "p-3 rounded-xl border text-left text-xs font-semibold bg-slate-900 border-slate-800 text-slate-400 hover:text-white")}>{item.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className={isRed ? "text-xs font-semibold uppercase tracking-wider text-red-500/70" : "text-xs font-semibold uppercase tracking-wider text-slate-400"}>2. Välj motiv</div>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { key: "milkyway", label: "Vintergatan & Stjärnor" },
+            { key: "aurora", label: "Norrsken" },
+            { key: "moon", label: "Måne" },
+            { key: "bluehour", label: "Blå timmen" },
+            { key: "sport", label: "Sport & Rörelse" },
+            { key: "landscape", label: "Landskap" },
+          ].map((item) => (
+            <button key={item.key} onClick={() => setMotive(item.key)} className={motive === item.key ? (isRed ? "p-3.5 rounded-xl border text-left text-sm font-semibold bg-red-950 border-red-500 text-red-200" : "p-3.5 rounded-xl border text-left text-sm font-semibold bg-emerald-950/60 border-emerald-500 text-white") : (isRed ? "p-3.5 rounded-xl border text-left text-sm font-semibold bg-neutral-950 border-red-950 text-red-500/70" : "p-3.5 rounded-xl border text-left text-sm font-semibold bg-slate-900 border-slate-800 text-slate-400 hover:text-white")}>{item.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className={isRed ? "text-xs font-semibold uppercase tracking-wider text-red-500/70" : "text-xs font-semibold uppercase tracking-wider text-slate-400"}>3. Stabilitet</div>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { key: "tripod", label: "Tripod / Stativ" },
+            { key: "handheld", label: "Handhållet" },
+          ].map((item) => (
+            <button key={item.key} onClick={() => setStability(item.key)} className={stability === item.key ? (isRed ? "p-3.5 rounded-xl border text-center text-sm font-semibold bg-red-950 border-red-500 text-red-200" : "p-3.5 rounded-xl border text-center text-sm font-semibold bg-emerald-950/60 border-emerald-500 text-white") : (isRed ? "p-3.5 rounded-xl border text-center text-sm font-semibold bg-neutral-950 border-red-950 text-red-500/70" : "p-3.5 rounded-xl border text-center text-sm font-semibold bg-slate-900 border-slate-800 text-slate-400 hover:text-white")}>{item.label}</button>
+          ))}
+        </div>
+      </div>
+
+      {moonWarning && (
+        <div className={isRed ? "p-3.5 rounded-2xl bg-red-950/60 border border-red-500/70 text-xs text-red-200 space-y-1" : "p-3.5 rounded-2xl bg-amber-950/50 border border-amber-500/60 text-xs text-amber-200 space-y-1"}>
+          <div className="font-bold">⚠️ Starkt månljus ({moonIllumination} % upplyst)</div>
+          <p className={isRed ? "text-red-300/90" : "text-amber-300/90"}>Månljuset lyser upp himlen kraftigt just nu. Halvera ISO (t.ex. från 1600 till 800) eller korta slutartiden så himlen inte blir utfrätt.</p>
+        </div>
+      )}
+
+      <div className={isRed ? "p-4 rounded-2xl bg-neutral-950 border border-red-900/60 space-y-3" : "p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3"}>
+        <div className={isRed ? "text-xs font-semibold uppercase tracking-wider text-red-500/70" : "text-xs font-semibold uppercase tracking-wider text-slate-400"}>{phoneInfo.mode}</div>
+        <div className={isRed ? "divide-y divide-red-950 text-sm" : "divide-y divide-slate-800 text-sm"}>
+          <div className="py-2.5 flex justify-between gap-4"><span className={isRed ? "text-red-500/70" : "text-slate-400"}>Slutartid (Speed)</span><span className={isRed ? "font-bold text-red-200 text-right" : "font-bold text-white text-right"}>{guide.shutter}</span></div>
+          <div className="py-2.5 flex justify-between gap-4"><span className={isRed ? "text-red-500/70" : "text-slate-400"}>ISO</span><span className={isRed ? "font-bold text-red-200 text-right" : "font-bold text-white text-right"}>{guide.iso}</span></div>
+          <div className="py-2.5 flex justify-between gap-4"><span className={isRed ? "text-red-500/70" : "text-slate-400"}>Fokus (Focus)</span><span className={isRed ? "font-bold text-red-200 text-right" : "font-bold text-white text-right"}>{focusText}</span></div>
+          <div className="py-2.5 flex justify-between gap-4"><span className={isRed ? "text-red-500/70" : "text-slate-400"}>Vitbalans (WB)</span><span className={isRed ? "font-bold text-red-200 text-right" : "font-bold text-white text-right"}>{guide.kelvin}</span></div>
+          <div className="py-2.5 flex justify-between gap-4"><span className={isRed ? "text-red-500/70" : "text-slate-400"}>Objektiv</span><span className={isRed ? "font-bold text-red-200 text-right" : "font-bold text-white text-right"}>{guide.lens}</span></div>
+        </div>
+        <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300"}>
+          💡 <strong>Tips:</strong> {guide.tip}
+        </div>
+      </div>
+    </div>
+  );
+}
