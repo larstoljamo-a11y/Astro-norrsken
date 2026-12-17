@@ -159,6 +159,28 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
           </div>
         </div>
       </div>
+        <div className="pt-2 border-t border-slate-800/80 text-[11px] space-y-1">
+          <div className="flex justify-between text-slate-400 font-semibold pb-0.5">
+            <span>Bz-värde</span>
+            <span>Ska du gå ut?</span>
+          </div>
+          <div className="flex justify-between text-slate-300">
+            <span className="font-semibold text-white">Plus (+)</span>
+            <span>Stanna inne</span>
+          </div>
+          <div className="flex justify-between text-slate-300">
+            <span className="font-semibold text-white">0 till -4 nT</span>
+            <span>Kika ut</span>
+          </div>
+          <div className="flex justify-between text-slate-300">
+            <span className="font-semibold text-emerald-400">-5 till -9 nT</span>
+            <span className="font-semibold text-emerald-400">Ja, ta chansen!</span>
+          </div>
+          <div className="flex justify-between text-slate-300">
+            <span className="font-semibold text-emerald-300">-10 nT eller lägre</span>
+            <span className="font-semibold text-emerald-300">Ut direkt med kameran!</span>
+          </div>
+        </div>
 
       </section>
 
