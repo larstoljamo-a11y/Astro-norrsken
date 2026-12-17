@@ -1,1 +1,220 @@
 
+"use client";
+
+import { useState } from "react";
+
+export default function DashboardView({ activePlace, astroData, loadingData, onRefresh }) {
+  const [copiedType, setCopiedType] = useState(null);
+
+  const copyText = (text, type) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setCopiedType(type);
+    setTimeout(() => setCopiedType(null), 2000);
+  };
+
+  if (loadingData && !astroData) {
+    return (
+      <div className="p-8 text-center rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 text-sm">
+        Hämtar rymdväder och molnprognos för {activePlace.name}...
+      </div>
+    );
+  }
+
+  if (!astroData) return null;
+
+  const scoreColor =
+    astroData.poang >= 70
+      ? "text-6xl font-extrabold text-emerald-400"
+      : astroData.poang >= 45
+      ? "text-6xl font-extrabold text-amber-300"
+      : "text-6xl font-extrabold text-slate-300";
+
+  const bzColor =
+    astroData.solvind?.bz !== null && astroData.solvind?.bz < 0
+      ? "text-sm font-bold mt-0.5 text-emerald-400"
+      : "text-sm font-bold mt-0.5 text-white";
+
+  return (
+    <div className="space-y-4">
+      {astroData.fel && astroData.fel.length > 0 && (
+        <div className="p-3.5 rounded-xl bg-amber-950/60 border border-amber-700/50 text-amber-200 text-xs space-y-1">
+          {astroData.fel.map((err, i) => (
+            <div key={i}>⚠️ {err}</div>
+          ))}
+        </div>
+      )}
+
+      <section className="p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 text-center space-y-2">
+        <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+          Nattens fotopoäng • {activePlace.name}
+        </div>
+        <div className="flex items-baseline justify-center gap-1">
+          <span className={scoreColor}>{astroData.poang}</span>
+          <span className="text-lg text-slate-500 font-bold">/ 100</span>
+        </div>
+        <p className="text-sm font-medium text-slate-200">{astroData.omdome}</p>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+          <div className="text-xs text-slate-400">Kp-index nu</div>
+          <div className="text-2xl font-bold text-white">
+            {astroData.kp !== null ? astroData.kp.toFixed(1).replace(".", ",") : "—"}
+          </div>
+          <div className="text-xs text-emerald-400">
+            Max ikväll:{" "}
+            {astroData.kp_ikvall_max !== null
+              ? astroData.kp_ikvall_max.toFixed(1).replace(".", ",")
+              : "—"}
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+          <div className="text-xs text-slate-400">Molnighet nu</div>
+          <div className="text-2xl font-bold text-white">
+            {astroData.moln_procent !== null ? `${astroData.moln_procent} %` : "—"}
+          </div>
+          <div className="text-xs text-slate-400">
+            Snitt i mörker:{" "}
+            {astroData.moln_morker_snitt_procent !== null
+              ? `${astroData.moln_morker_snitt_procent} %`
+              : "—"}
+          </div>
+        </div>
+      </div>
+
+      <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Solvind (NOAA Live)
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-center pt-1">
+          <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div className="text-[11px] text-slate-400">Hastighet</div>
+            <div className="text-sm font-bold text-white mt-0.5">
+              {astroData.solvind?.speed ? `${astroData.solvind.speed} km/s` : "—"}
+            </div>
+          </div>
+          <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div className="text-[11px] text-slate-400">Täthet</div>
+            <div className="text-sm font-bold text-white mt-0.5">
+              {astroData.solvind?.density ? `${astroData.solvind.density} p/cm³` : "—"}
+            </div>
+          </div>
+          <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div className="text-[11px] text-slate-400">Bz (riktning)</div>
+            <div className={bzColor}>
+              {astroData.solvind?.bz !== null ? `${astroData.solvind.bz} nT` : "—"}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {astroData.moln_timmar && astroData.moln_timmar.length > 0 && (
+        <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Moln timme för timme (mörker markerat)
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {astroData.moln_timmar.map((h, idx) => (
+              <div
+                key={idx}
+                className={
+                  h.isDark
+                    ? "shrink-0 w-16 p-2.5 rounded-xl border text-center bg-slate-950 border-indigo-900/60"
+                    : "shrink-0 w-16 p-2.5 rounded-xl border text-center bg-slate-950/40 border-slate-800/60 opacity-60"
+                }
+              >
+                <div className="text-xs text-slate-400">{h.time}</div>
+                <div className="text-sm font-bold text-white mt-1">{h.cloud}%</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <span className="text-2xl">{astroData.mane_ikon}</span>
+          <div>
+            <div className="text-sm font-bold text-white">{astroData.manfas}</div>
+            <div className="text-xs text-slate-400">
+              Upplyst till {astroData.mane_upplyst_procent} %
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
+          <div>
+            <div className="text-[11px] text-slate-400">Astron. mörker</div>
+            <div className="text-xs font-semibold text-white mt-0.5">
+              {astroData.astronomiskt_morker_fran} – {astroData.astronomiskt_morker_till}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Nästa blå timme</div>
+            <div className="text-xs font-semibold text-sky-300 mt-0.5">
+              {astroData.bla_timmen_nasta}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Soluppgång</div>
+            <div className="text-xs font-semibold text-amber-300 mt-0.5">
+              {astroData.soluppgang}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Widget-rad (kopierbar)
+          </span>
+          <button
+            onClick={() => copyText(astroData.widget_rad, "rad")}
+            className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 font-medium"
+          >
+            {copiedType === "rad" ? "Kopierad ✓" : "Kopiera rad"}
+          </button>
+        </div>
+        <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 font-mono break-words">
+          {astroData.widget_rad}
+        </div>
+        <div className="flex items-center justify-between pt-1">
+          <span className="text-[11px] text-slate-400">KWGT JSON-länk för denna plats</span>
+          <button
+            onClick={() =>
+              copyText(
+                `${window.location.origin}/api/widget?lat=${activePlace.lat}&lon=${activePlace.lon}&plats=${encodeURIComponent(activePlace.name)}`,
+                "url"
+              )
+            }
+            className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-medium"
+          >
+            {copiedType === "url" ? "Länk kopierad ✓" : "Kopiera KWGT-URL"}
+          </button>
+        </div>
+      </section>
+
+      <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+        <span>
+          Hämtad:{" "}
+          {astroData.uppdaterad
+            ? new Date(astroData.uppdaterad).toLocaleTimeString("sv-SE", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : "—"}
+        </span>
+        <button
+          onClick={onRefresh}
+          disabled={loadingData}
+          className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white font-medium"
+        >
+          {loadingData ? "Uppdaterar..." : "↻ Uppdatera nu"}
+        </button>
+      </div>
+    </div>
+  );
+}
