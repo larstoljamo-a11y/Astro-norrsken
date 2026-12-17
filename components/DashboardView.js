@@ -92,26 +92,27 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           Solvind (NOAA Live)
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center pt-1">
-          <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div className="text-[11px] text-slate-400">Hastighet</div>
-            <div className="text-sm font-bold text-white mt-0.5">
-              {astroData.solvind?.speed ? `${astroData.solvind.speed} km/s` : "—"}
-            </div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div className="text-[11px] text-slate-400">Täthet</div>
-            <div className="text-sm font-bold text-white mt-0.5">
-              {astroData.solvind?.density ? `${astroData.solvind.density} p/cm³` : "—"}
-            </div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div className="text-[11px] text-slate-400">Bz (riktning)</div>
-            <div className={bzColor}>
-              {astroData.solvind?.bz !== null ? `${astroData.solvind.bz} nT` : "—"}
-            </div>
+         <div className="grid grid-cols-3 gap-2 text-center pt-1">
+        <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+          <div className="text-[11px] text-slate-400">Hastighet</div>
+          <div className="text-sm font-bold text-white mt-0.5">
+            {typeof sw.speed === "number" ? `${sw.speed} km/s` : "—"}
           </div>
         </div>
+        <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+          <div className="text-[11px] text-slate-400">Täthet</div>
+          <div className="text-sm font-bold text-white mt-0.5">
+            {typeof sw.density === "number" ? `${sw.density} p/cm³` : "—"}
+          </div>
+        </div>
+        <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+          <div className="text-[11px] text-slate-400">Bz (riktning)</div>
+          <div className={bzColor}>
+            {typeof sw.bz === "number" ? `${sw.bz} nT` : "—"}
+          </div>
+        </div>
+      </div>
+
       </section>
 
       {astroData.moln_timmar && astroData.moln_timmar.length > 0 && (
