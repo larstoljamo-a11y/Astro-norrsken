@@ -191,7 +191,8 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
           <button
             onClick={() =>
               copyText(
-                `${window.location.origin}/api/widget?lat=${activePlace.lat}&lon=${activePlace.lon}&plats=${encodeURIComponent(activePlace.name)}`,
+                `$wg("${window.location.origin}/api/widget?lat=${activePlace.lat}&lon=${activePlace.lon}&plats=${encodeURIComponent(activePlace.name)}", json, .widget_kort)$`,
+
                 "url"
               )
             }
