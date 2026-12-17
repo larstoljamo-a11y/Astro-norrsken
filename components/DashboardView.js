@@ -30,10 +30,12 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
       ? "text-6xl font-extrabold text-amber-300"
       : "text-6xl font-extrabold text-slate-300";
 
+   const sw = astroData.solvind || {};
   const bzColor =
-    astroData.solvind?.bz !== null && astroData.solvind?.bz < 0
+    typeof sw.bz === "number" && sw.bz < 0
       ? "text-sm font-bold mt-0.5 text-emerald-400"
       : "text-sm font-bold mt-0.5 text-white";
+
 
   return (
     <div className="space-y-4">
