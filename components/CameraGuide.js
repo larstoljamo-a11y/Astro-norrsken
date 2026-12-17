@@ -136,3 +136,14 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
     </div>
   );
 }
+        <details className={isRed ? "mt-2 rounded-xl bg-red-950/20 border border-red-900/40 text-xs text-red-300/90" : "mt-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300"}>
+          <summary className={isRed ? "p-3 font-semibold text-red-300 cursor-pointer select-none" : "p-3 font-semibold text-slate-300 cursor-pointer select-none"}>
+            Tips: delad skärm
+          </summary>
+          <ol className={isRed ? "px-3 pb-3 pt-2 space-y-1.5 list-decimal list-inside text-red-300/80 border-t border-red-900/30" : "px-3 pb-3 pt-2 space-y-1.5 list-decimal list-inside text-slate-400 border-t border-slate-800/80"}>
+            <li>Öppna guiden och Kameran/Expert RAW så båda ligger i appväxlaren (tre strecken längst ner).</li>
+            <li>Tryck på tre strecken, tryck på Astro-ikonen överst på kortet och välj Öppna i delad skärmvy. Välj Kameran för andra halvan.</li>
+            <li>Ställ in slutartid, ISO, fokus och Kelvin i lugn och ro. Stäng delningen genom att dra linjen mellan apparna hela vägen till kanten, så kameran blir helskärm igen när du fotar.</li>
+          </ol>
+        </details>
+
