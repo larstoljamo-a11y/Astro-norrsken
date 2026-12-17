@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function DashboardView({ activePlace, astroData, loadingData, onRefresh }) {
   const [copiedType, setCopiedType] = useState(null);
+  const [showKpForecast, setShowKpForecast] = useState(false);
 
   const copyText = (text, type) => {
     if (!text) return;
@@ -59,7 +60,11 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
       </section>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
+              <div
+          onClick={() => setShowKpForecast(!showKpForecast)}
+          className="p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 space-y-1 cursor-pointer transition-colors"
+        >
+
           <div className="text-xs text-slate-400">Kp-index nu</div>
           <div className="text-2xl font-bold text-white">
           {typeof astroData.kp === "number" ? astroData.kp.toFixed(1).replace(".", ",") : "—"}
@@ -70,6 +75,9 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
             {typeof astroData.kp_ikvall_max === "number"
               ? astroData.kp_ikvall_max.toFixed(1).replace(".", ",")
               : "—"}
+          <div className="text-[11px] text-slate-400 pt-1">
+            {showKpForecast ? "▲ Dölj prognos" : "▼ Visa Kp-prognos"}
+          </div>
 
           </div>
         </div>
@@ -87,6 +95,34 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
           </div>
         </div>
       </div>
+      {showKpForecast && astroData.kp_prognos && astroData.kp_prognos.length > 0 && (
+        <section className="p-4 rounded-2xl bg-slate-900 border border-emerald-800/50 space-y-2.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Kp-prognos & trend (NOAA)
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {astroData.kp_prognos.map((item, idx) => (
+              <div
+                key={idx}
+                className="shrink-0 w-16 p-2 rounded-xl text-center bg-slate-950 border border-slate-800"
+              >
+                <div className="text-[11px] text-slate-400">{item.time}</div>
+                <div
+                  className={`text-sm font-bold mt-0.5 ${
+                    item.kp >= 5
+                      ? "text-emerald-400"
+                      : item.kp >= 3
+                      ? "text-amber-300"
+                      : "text-white"
+                  }`}
+                >
+                  Kp {item.kp.toFixed(1).replace(".", ",")}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -110,6 +146,15 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
           <div className="text-[11px] text-slate-400">Bz (riktning)</div>
           <div className={bzColor}>
           {typeof sw.bz === "number" ? `${sw.bz.toFixed(1).replace(".", ",")} nT` : "—"}
+            {sw.bzTrend && (
+              <div className="text-[10px] text-slate-400 mt-0.5">
+                {sw.bzTrend === "fallande"
+                  ? "↘ På väg ner (bra)"
+                  : sw.bzTrend === "stigande"
+                  ? "↗ På väg upp"
+                  : "→ Stabil"}
+              </div>
+            )}
 
           </div>
         </div>
@@ -174,6 +219,18 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
             <div className="text-[11px] text-slate-400">Solnedgång</div>
             <div className="text-xs font-semibold text-orange-300 mt-0.5">
               {astroData.solnedgang || "—"}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Månuppgång</div>
+            <div className="text-xs font-semibold text-indigo-300 mt-0.5">
+              {astroData.manuppgang || "-"}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-slate-400">Månnedgång</div>
+            <div className="text-xs font-semibold text-purple-300 mt-0.5">
+              {astroData.mannedgang || "-"}
             </div>
           </div>
 
