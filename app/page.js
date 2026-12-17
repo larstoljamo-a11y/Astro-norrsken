@@ -1,89 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import DashboardView from "../components/DashboardView";
+import CameraGuide from "../components/CameraGuide";
 
 const STORAGE_PLACES = "astro_norrsken_places_v1";
 const STORAGE_CACHE = "astro_norrsken_cache_v1";
 const CACHE_MAX_AGE_MS = 30 * 60 * 1000;
-
-const S25_GUIDES = {
-  milkyway: {
-    title: "Vintergatan & Stjärnor",
-    tripod: {
-      shutter: "15 sek (max 20 sek)",
-      iso: "ISO 1600 – 3200",
-      focus: "Manuell 0.8 (Oändligt)",
-      kelvin: "3900K",
-      lens: "1x Huvudkamera (23mm f/1.7)",
-      tip: "Använd 2 sek timer eller S-Pen så kameran inte skakar. Stäng av OIS i Pro-läge på stativ.",
-    },
-    handheld: {
-      shutter: "1/4 – 1/2 sek",
-      iso: "ISO 6400 – 12800",
-      focus: "Manuell 0.8 (Oändligt)",
-      kelvin: "3900K",
-      lens: "1x Huvudkamera (23mm f/1.7)",
-      tip: "Vintergatan kräver egentligen stativ. Luta mobilen stadigt mot en sten eller biltak.",
-    },
-  },
-  aurora: {
-    title: "Norrsken",
-    tripod: {
-      shutter: "4 – 8 sek (snabbt norrsken: 2–4 sek)",
-      iso: "ISO 800 – 1600",
-      focus: "Manuell 0.8 (Oändligt)",
-      kelvin: "4000K",
-      lens: "1x Huvudkamera eller 0.6x Ultravidvinkel",
-      tip: "Dansar norrskenet snabbt? Korta slutartiden till 2–3 sek så blir gardinerna skarpa.",
-    },
-    handheld: {
-      shutter: "1/4 – 1/2 sek",
-      iso: "ISO 3200 – 6400",
-      focus: "Manuell 0.8 (Oändligt)",
-      kelvin: "4000K",
-      lens: "1x Huvudkamera (ljusstarkast)",
-      tip: "Håll armbågarna tätt mot kroppen och andas ut precis när du trycker av.",
-    },
-  },
-  moon: {
-    title: "Måne",
-    tripod: {
-      shutter: "1/250 – 1/500 sek",
-      iso: "ISO 100 – 200",
-      focus: "Manuell 0.8 – 1.0 (Oändligt)",
-      kelvin: "4800K",
-      lens: "3x eller 5x Teleobjektiv",
-      tip: "Månen är starkt belyst av solen. Sänk exponeringen rejält tills kratrarna syns tydligt.",
-    },
-    handheld: {
-      shutter: "1/500 – 1/1000 sek",
-      iso: "ISO 200 – 400",
-      focus: "Autofokus (tryck på månen) eller 0.8",
-      kelvin: "4800K",
-      lens: "3x eller 5x Teleobjektiv",
-      tip: "Snabb slutartid gör att du kan fota månen knivskarpt på fri hand.",
-    },
-  },
-  bluehour: {
-    title: "Blå timmen",
-    tripod: {
-      shutter: "1/2 – 4 sek",
-      iso: "ISO 50 – 100",
-      focus: "Autofokus på förgrunden",
-      kelvin: "4500K – 5200K",
-      lens: "1x Huvudkamera eller 0.6x Vidvinkel",
-      tip: "Lågt ISO ger helt brusfria landskapsbilder med djupblå himmel.",
-    },
-    handheld: {
-      shutter: "1/30 – 1/60 sek",
-      iso: "ISO 400 – 800",
-      focus: "Autofokus",
-      kelvin: "4500K – 5200K",
-      lens: "1x Huvudkamera",
-      tip: "S25:ans optiska bildstabilisering klarar 1/30 sek galant på fri hand.",
-    },
-  },
-};
 
 export default function Home() {
   const [places, setPlaces] = useState([]);
@@ -99,10 +22,6 @@ export default function Home() {
   const [tab, setTab] = useState("dashboard");
   const [astroData, setAstroData] = useState(null);
   const [loadingData, setLoadingData] = useState(false);
-  const [copiedType, setCopiedType] = useState(null);
-
-  const [motive, setMotive] = useState("aurora");
-  const [stability, setStability] = useState("tripod");
 
   useEffect(() => {
     try {
@@ -192,22 +111,17 @@ export default function Home() {
           const r = await fetch(revUrl);
           if (r.ok) {
             const j = await r.json();
-            if (j.results && j.results[0]) {
-              name = j.results[0].name;
-            }
+            if (j.results && j.results[0]) name = j.results[0].name;
           }
         } catch {}
 
         const id = `gps_${Date.now()}`;
         const isFirst = places.length === 0;
-        const newPlace = { id, name, lat, lon, favorite: isFirst };
-        savePlaces([...places, newPlace], id);
+        savePlaces([...places, { id, name, lat, lon, favorite: isFirst }], id);
         setGpsStatus(null);
         setShowAddPlace(false);
       },
-      () => {
-        setGpsStatus("denied");
-      },
+      () => setGpsStatus("denied"),
       { enableHighAccuracy: false, timeout: 10000 }
     );
   };
@@ -257,8 +171,7 @@ export default function Home() {
   };
 
   const toggleFavorite = (id) => {
-    const updated = places.map((p) => ({ ...p, favorite: p.id === id }));
-    savePlaces(updated);
+    savePlaces(places.map((p) => ({ ...p, favorite: p.id === id })));
   };
 
   const removePlace = (id) => {
@@ -266,49 +179,93 @@ export default function Home() {
     if (filtered.length > 0 && !filtered.some((p) => p.favorite)) {
       filtered[0].favorite = true;
     }
-    const nextId = filtered.length > 0 ? filtered[0].id : null;
-    savePlaces(filtered, nextId);
-  };
-
-  const copyText = (text, type) => {
-    if (!text) return;
-    navigator.clipboard.writeText(text);
-    setCopiedType(type);
-    setTimeout(() => setCopiedType(null), 2000);
+    savePlaces(filtered, filtered.length > 0 ? filtered[0].id : null);
   };
 
   if (!loadedStorage) return null;
-
   const isCameraTab = tab === "camera";
-  const currentGuide = S25_GUIDES[motive][stability];
-  const moonWarning =
-    astroData &&
-    astroData.mane_upplyst_procent > 40 &&
-    (motive === "milkyway" || motive === "aurora");
-
-  const mainClass = isCameraTab
-    ? "min-h-screen pb-12 bg-black text-red-400"
-    : "min-h-screen pb-12 bg-slate-950 text-slate-100";
-
-  const titleClass = isCameraTab
-    ? "text-xl font-bold tracking-tight text-red-500"
-    : "text-xl font-bold tracking-tight text-white";
-
-  const subClass = isCameraTab
-    ? "text-xs text-red-500/70"
-    : "text-xs text-slate-400";
-
-  const addBtnClass = isCameraTab
-    ? "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-red-950/40 border-red-800/60 text-red-400"
-    : "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-slate-900 border-slate-700 text-emerald-400 hover:bg-slate-800";
 
   return (
-    <main className={mainClass}>
+    <main className={isCameraTab ? "min-h-screen pb-12 bg-black text-red-400" : "min-h-screen pb-12 bg-slate-950 text-slate-100"}>
       <div className="max-w-lg mx-auto px-4 pt-5 space-y-5">
         <header className="flex items-center justify-between gap-2">
           <div>
-            <h1 className={titleClass}>Astro & Norrsken</h1>
-            <p className={subClass}>Norrsken, stjärnor & S25-guide</p>
+            <h1 className={isCameraTab ? "text-xl font-bold text-red-500" : "text-xl font-bold text-white"}>
+              Astro & Norrsken
+            </h1>
+            <p className={isCameraTab ? "text-xs text-red-500/70" : "text-xs text-slate-400"}>
+              Norrsken, stjärnor & S25-guide
+            </p>
           </div>
           {places.length > 0 && (
-            <button onClick={() => setShowAddPlace(!showAddPlace)} className={addBtnClass}>
+            <button
+              onClick={() => setShowAddPlace(!showAddPlace)}
+              className={
+                isCameraTab
+                  ? "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-red-950/40 border-red-800/60 text-red-400"
+                  : "px-3.5 py-2 rounded-xl text-sm font-semibold border bg-slate-900 border-slate-700 text-emerald-400 hover:bg-slate-800"
+              }
+            >
+              {showAddPlace ? "Stäng" : "+ Plats"}
+            </button>
+          )}
+        </header>
+
+        {places.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {places.map((p) => {
+              const active = p.id === selectedId;
+              const pillClass = active
+                ? isCameraTab
+                  ? "flex items-center rounded-xl border text-sm shrink-0 bg-red-950/70 border-red-600 text-red-200"
+                  : "flex items-center rounded-xl border text-sm shrink-0 bg-emerald-950/60 border-emerald-500/60 text-white"
+                : isCameraTab
+                ? "flex items-center rounded-xl border text-sm shrink-0 bg-neutral-950 border-red-950 text-red-500/70"
+                : "flex items-center rounded-xl border text-sm shrink-0 bg-slate-900/90 border-slate-800 text-slate-300";
+
+              return (
+                <div key={p.id} className={pillClass}>
+                  <button onClick={() => toggleFavorite(p.id)} className="pl-3 pr-1.5 py-2 text-base">
+                    {p.favorite ? "★" : "☆"}
+                  </button>
+                  <button onClick={() => setSelectedId(p.id)} className="pr-2.5 py-2 font-medium max-w-[140px] truncate">
+                    {p.name}
+                  </button>
+                  <button onClick={() => removePlace(p.id)} className="pr-2.5 pl-1 py-2 opacity-60 hover:opacity-100 text-xs">
+                    ✕
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {(places.length === 0 || showAddPlace) && (
+          <section className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h2 className="text-base font-bold text-white">
+              {places.length === 0 ? "Välj din plats för att börja" : "Lägg till en ny plats"}
+            </h2>
+            <p className="text-xs text-slate-400">
+              Första platsen sparas som favorit (★) i din mobil. Inga konton krävs.
+            </p>
+
+            <button
+              onClick={handleUseGps}
+              disabled={gpsStatus === "loading"}
+              className="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2"
+            >
+              <span>📍</span>
+              <span>{gpsStatus === "loading" ? "Hämtar GPS-position..." : "Använd min GPS-position"}</span>
+            </button>
+
+            {gpsStatus === "denied" && (
+              <div className="p-3.5 rounded-xl bg-amber-950/50 border border-amber-700/50 text-amber-200 text-xs space-y-2">
+                <p>GPS-åtkomst nekades eller kunde inte hämtas. Sök din ort nedan eller ge platstillstånd.</p>
+                <button onClick={handleUseGps} className="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold">
+                  Försök igen
+                </button>
+              </div>
+            )}
+
+            <div className="text-center text-xs text-slate-500">eller sök ort</div>
+
