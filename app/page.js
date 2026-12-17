@@ -128,8 +128,9 @@ export default function Home() {
         {(places.length === 0 || showAddPlace) && <PlacePicker hasPlaces={places.length > 0} onSelectPlace={handleAddPlace} />}
 
         {activePlace && (
-          <>
-            <nav className={isCameraTab ? "grid grid-cols-2 gap-2 p-1.5 rounded-2xl border bg-neutral-950 border-red-900/60" : "grid grid-cols-2 gap-2 p-1.5 rounded-2xl border bg-slate-900 border-slate-800"}>
+                      <button onClick={() => setTab("dashboard")} className={!isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow" : "py-3 rounded-xl text-sm font-semibold text-red-500/70 hover:text-red-400"}>🌌 Himlen nu</button>
+              <button onClick={() => setTab("camera")} className={isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-red-900/80 text-red-100 border border-red-600/60" : "py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"}>📷 Kameraguide</button>
+
                           <button onClick={() => setTab("camera")} className={isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-red-900/80 text-red-100 border border-red-600/60" : "py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"}>📷 Kameraguide</button>
 
               <button onClick={() => setTab("camera")} className={isCameraTab ? "py-3 rounded-xl text-sm font-semibold bg-red-900/80 text-red-100 border border-red-600/60" : "py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white"}>📷 Kameraguide (S25)</button>
