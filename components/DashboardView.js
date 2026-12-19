@@ -207,6 +207,84 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
         </section>
       )}
 
+      {astroData.vader && astroData.vader.kallor.length > 0 && (
+        <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Väder nu — tre källor
+          </div>
+          <div className="space-y-1.5">
+            {astroData.vader.kallor.map((k) => (
+              <div
+                key={k.namn}
+                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 text-xs"
+              >
+                <span className="font-semibold text-white w-24">{k.namn}</span>
+                <span className="text-slate-300">
+                  ☁️ {typeof k.moln === "number" ? `${Math.round(k.moln)} %` : "—"}
+                </span>
+                <span className="text-slate-300">
+                  {typeof k.temp === "number"
+                    ? `${Math.round(k.temp)}°`
+                    : "—"}
+                </span>
+                <span className="text-slate-300">
+                  💨{" "}
+                  {typeof k.vind === "number"
+                    ? `${Math.round(k.vind)} m/s`
+                    : "—"}
+                </span>
+                <span className="text-slate-300">
+                  {typeof k.nederbord_procent === "number"
+                    ? `🌧️ ${k.nederbord_procent} %`
+                    : typeof k.nederbord_mm === "number" &&
+                      k.nederbord_mm > 0
+                    ? `🌧️ ${k.nederbord_mm} mm`
+                    : "🌧️ 0"}
+                </span>
+              </div>
+            ))}
+          </div>
+          {typeof astroData.vader.moln_spread === "number" &&
+            astroData.vader.moln_spread >= 30 && (
+              <p className="text-[11px] text-amber-300">
+                Källorna spretar {Math.round(astroData.vader.moln_spread)}{" "}
+                procentenheter om molnen — osäkert läge, lita inte blint på
+                en siffra.
+              </p>
+            )}
+          {astroData.moln_timmar && astroData.moln_timmar.length > 0 && (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {astroData.moln_timmar.map((h, idx) => (
+                <div
+                  key={idx}
+                  className="shrink-0 w-16 p-2.5 rounded-xl border text-center bg-slate-950 border-slate-800"
+                >
+                  <div className="text-xs text-slate-400">{h.time}</div>
+                  <div className="text-sm font-bold text-white mt-1">
+                    {typeof h.temp === "number"
+                      ? `${Math.round(h.temp)}°`
+                      : "—"}
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    💨 {typeof h.vind === "number" ? Math.round(h.vind) : "—"}{" "}
+                    m/s
+                  </div>
+                  <div className="text-[11px] text-sky-300">
+                    🌧️{" "}
+                    {typeof h.nederbord_procent === "number"
+                      ? `${h.nederbord_procent} %`
+                      : "—"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="text-[10px] text-slate-500">
+            {astroData.vader.kalltext}
+          </div>
+        </section>
+      )}
+
       <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
         <div className="flex items-center gap-2.5">
           <span className="text-2xl">{astroData.mane_ikon}</span>
