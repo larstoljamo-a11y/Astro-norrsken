@@ -34,6 +34,10 @@ const GUIDES = {
     tripod: { shutter: "1/15 – 1/2 sek", iso: "ISO 50 – 100", kelvin: "5200K – 5600K", lens: "0.6x Ultravidvinkel eller 1x Huvudkamera", tip: "Slå på rutnät (3x3) i kameran så horisonten blir spikrak och placera något intressant i förgrunden." },
     handheld: { shutter: "1/125 – 1/500 sek", iso: "ISO 50 – 100", kelvin: "5200K – 5600K", lens: "1x Huvudkamera (skarpast i kanterna)", tip: "Använd 1x-linsen för maximal detaljskärpa och slå på rutnät för rak horisont." },
   },
+  lightpainting: {
+    tripod: { shutter: "10 – 20 sek", iso: "ISO 100 – 400", kelvin: "4500K", lens: "1x Huvudkamera", tip: "Klä dig mörkt så du själv knappt syns. Rita i ett svep med ficklampan mot kameran — stannar du blir det en ljusklump." },
+    handheld: { shutter: "5 – 10 sek", iso: "ISO 100 – 400", kelvin: "4500K", lens: "1x Huvudkamera", tip: "Mobilen måste stå helt stilla. Luta den mot en ryggsäck, sten eller biltak och använd timer." },
+  },
 };
 
 export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode }) {
@@ -58,7 +62,7 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
 
   const phoneInfo = PHONES[phone];
   const guide = GUIDES[motive][stability];
-  const focusText = motive === "sport" || motive === "landscape" || motive === "bluehour" ? "Autofokus (AF-C / Tryck på motivet)" : phoneInfo.focus;
+  const focusText = motive === "lightpainting" ? "Manuell på platsen där du ritar" : motive === "sport" || motive === "landscape" || motive === "bluehour" ? "Autofokus (AF-C / Tryck på motivet)" : phoneInfo.focus;
   const moonWarning = typeof moonIllumination === "number" && moonIllumination > 40 && (motive === "milkyway" || motive === "aurora");
   return (
     <div className="space-y-4">
@@ -90,6 +94,7 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
             { key: "bluehour", label: "Blå timmen" },
             { key: "sport", label: "Sport & Rörelse" },
             { key: "landscape", label: "Landskap" },
+            { key: "lightpainting", label: "Ljusmålning" },
           ].map((item) => (
             <button key={item.key} onClick={() => setMotive(item.key)} className={motive === item.key ? (isRed ? "p-3.5 rounded-xl border text-left text-sm font-semibold bg-red-950 border-red-500 text-red-200" : "p-3.5 rounded-xl border text-left text-sm font-semibold bg-emerald-950/60 border-emerald-500 text-white") : (isRed ? "p-3.5 rounded-xl border text-left text-sm font-semibold bg-neutral-950 border-red-950 text-red-500/70" : "p-3.5 rounded-xl border text-left text-sm font-semibold bg-slate-900 border-slate-800 text-slate-400 hover:text-white")}>{item.label}</button>
           ))}
@@ -127,6 +132,26 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
         <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300"}>
           💡 <strong>Tips:</strong> {guide.tip}
         </div>
+
+        {motive === "lightpainting" && (
+          <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300 space-y-2" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2"}>
+            <div className="font-bold">🔦 Så gör du ett hjärta</div>
+            <ol className="space-y-1.5 list-decimal list-inside">
+              <li>Klä dig mörkt och ta en ficklampa.</li>
+              <li>Ställ mobilen på stativ, sätt timer på 5–10 sek och ställ in värdena ovan.</li>
+              <li>Ställ dig framför kameran och rita ett hjärta i ett svep, med lampan mot kameran.</li>
+              <li>Stanna inte mitt i — då blir det en ljusklump där lampan stod still.</li>
+            </ol>
+            <details>
+              <summary className="font-semibold cursor-pointer select-none">Mer avancerat</summary>
+              <ul className="pt-2 space-y-1.5 list-disc list-inside">
+                <li>Färgad lampa eller färgad plast framför lampan ger färgade streck.</li>
+                <li>Rita bakom en person så blir personen en mörk siluett mot ljuset.</li>
+                <li>Ska du skriva text måste du skriva baklänges — kameran ser dig framifrån, så texten blir annars spegelvänd. Ett hjärta klarar sig ändå, det ser likadant ut från båda hållen.</li>
+              </ul>
+            </details>
+          </div>
+        )}
                     <label className={isRed ? "mt-2 w-full py-3.5 rounded-xl border border-red-600/70 bg-red-900/80 text-red-100 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition" : "mt-2 w-full py-3.5 rounded-xl border border-emerald-500/60 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow active:scale-95 transition"}>
           <span>📷 Öppna Kamera-app</span>
           <input type="file" accept="image/*" capture="environment" className="hidden" />
