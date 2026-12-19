@@ -22,26 +22,35 @@ export default function PlacePicker({ hasPlaces, onSelectPlace }) {
         let name = `GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
         // Ortnamn från koordinater. Open-Meteos geocoding har ingen
         // reverse-funktion, så den gamla adressen gav aldrig ett namn.
+        // Nominatim först med hög zoom: den ger byn (Björna), medan
+        // BigDataCloud ger kommunen (Örnsköldsvik).
         try {
           const r = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=sv`
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=14&accept-language=sv`
           );
           if (r.ok) {
             const j = await r.json();
-            const found = j.locality || j.city || j.principalSubdivision;
+            const a = j.address || {};
+            const found =
+              a.hamlet ||
+              a.village ||
+              a.suburb ||
+              a.neighbourhood ||
+              a.town ||
+              a.city ||
+              a.municipality ||
+              a.county;
             if (found) name = found;
           }
         } catch {}
         if (name.startsWith("GPS (")) {
           try {
             const r = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=sv`
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=sv`
             );
             if (r.ok) {
               const j = await r.json();
-              const a = j.address || {};
-              const found =
-                a.village || a.town || a.city || a.municipality || a.county;
+              const found = j.locality || j.city || j.principalSubdivision;
               if (found) name = found;
             }
           } catch {}
