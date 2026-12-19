@@ -210,7 +210,7 @@ export default function DashboardView({ activePlace, astroData, loadingData, onR
       {astroData.vader && astroData.vader.kallor.length > 0 && (
         <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Väder nu — tre källor
+            Väder nu — fyra källor
           </div>
           <div className="space-y-1.5">
             {astroData.vader.kallor.map((k) => (
