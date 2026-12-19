@@ -20,19 +20,32 @@ export default function PlacePicker({ hasPlaces, onSelectPlace }) {
         const lat = Number(pos.coords.latitude.toFixed(4));
         const lon = Number(pos.coords.longitude.toFixed(4));
         let name = `GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+        // Ortnamn från koordinater. Open-Meteos geocoding har ingen
+        // reverse-funktion, så den gamla adressen gav aldrig ett namn.
         try {
-          const revUrl = [
-            "https:/",
-            "geocoding-api" + ".open-meteo.com",
-            "v1",
-            `reverse?latitude=${lat}&longitude=${lon}&language=sv&count=1`,
-          ].join("/");
-          const r = await fetch(revUrl);
+          const r = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=sv`
+          );
           if (r.ok) {
             const j = await r.json();
-            if (j.results && j.results[0]) name = j.results[0].name;
+            const found = j.locality || j.city || j.principalSubdivision;
+            if (found) name = found;
           }
         } catch {}
+        if (name.startsWith("GPS (")) {
+          try {
+            const r = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=sv`
+            );
+            if (r.ok) {
+              const j = await r.json();
+              const a = j.address || {};
+              const found =
+                a.village || a.town || a.city || a.municipality || a.county;
+              if (found) name = found;
+            }
+          } catch {}
+        }
         setGpsStatus(null);
         onSelectPlace({ id: `gps_${Date.now()}`, name, lat, lon });
       },
