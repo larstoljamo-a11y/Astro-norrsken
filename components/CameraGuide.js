@@ -18,6 +18,10 @@ const GUIDES = {
     tripod: { shutter: "4 – 8 sek (snabbt norrsken: 2–4 sek)", iso: "ISO 800 – 1600", kelvin: "4000K", lens: "1x Huvudkamera eller 0.6x Ultravidvinkel", tip: "Dansar norrskenet snabbt? Korta slutartiden till 2–3 sek för skarpa gardiner." },
     handheld: { shutter: "1/4 – 1/2 sek", iso: "ISO 3200 – 6400", kelvin: "4000K", lens: "1x Huvudkamera (ljusstarkast)", tip: "Håll armbågarna tätt mot kroppen och andas ut precis när du trycker av." },
   },
+  aurorascan: {
+    tripod: { shutter: "1/2 – 1 sek", iso: "ISO 3200 – 6400", kelvin: "4000K", lens: "1x Huvudkamera eller 0.6x Ultravidvinkel", tip: "Svep långsamt över himlen och titta på skärmen — kameran ser svagt norrsken innan ögat gör det." },
+    handheld: { shutter: "1/2 – 1 sek", iso: "ISO 3200 – 6400", kelvin: "4000K", lens: "1x Huvudkamera eller 0.6x Ultravidvinkel", tip: "Håll mobilen stadigt med båda händerna och svep långsamt. Ser du grönt på skärmen finns det norrsken." },
+  },
   moon: {
     tripod: { shutter: "1/250 – 1/500 sek", iso: "ISO 100 – 200", kelvin: "4800K", lens: "3x eller 5x Teleobjektiv", tip: "Månen är starkt belyst av solen. Sänk exponeringen rejält tills kratrarna syns." },
     handheld: { shutter: "1/500 – 1/1000 sek", iso: "ISO 200 – 400", kelvin: "4800K", lens: "3x eller 5x Teleobjektiv", tip: "Snabb slutartid ger knivskarp måne på fri hand." },
@@ -63,7 +67,7 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
   const phoneInfo = PHONES[phone];
   const guide = GUIDES[motive][stability];
   const focusText = motive === "lightpainting" ? "Manuell på platsen där du ritar" : motive === "sport" || motive === "landscape" || motive === "bluehour" ? "Autofokus (AF-C / Tryck på motivet)" : phoneInfo.focus;
-  const moonWarning = typeof moonIllumination === "number" && moonIllumination > 40 && (motive === "milkyway" || motive === "aurora");
+  const moonWarning = typeof moonIllumination === "number" && moonIllumination > 40 && (motive === "milkyway" || motive === "aurora" || motive === "aurorascan");
   return (
     <div className="space-y-4">
       <div className={isRed ? "p-3.5 rounded-xl bg-red-950/30 border border-red-900/50 flex items-center justify-between gap-3" : "p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3"}>
@@ -90,6 +94,7 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
           {[
             { key: "milkyway", label: "Vintergatan & Stjärnor" },
             { key: "aurora", label: "Norrsken" },
+            { key: "aurorascan", label: "Aurora scanning" },
             { key: "moon", label: "Måne" },
             { key: "bluehour", label: "Blå timmen" },
             { key: "sport", label: "Sport & Rörelse" },
@@ -133,6 +138,13 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
           💡 <strong>Tips:</strong> {guide.tip}
         </div>
 
+        {motive === "aurorascan" && (
+          <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300 space-y-2" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2"}>
+            <div className="font-bold">🔭 Aurora scanning — finns det norrsken?</div>
+            <p>Det här läget är till för att se direkt på skärmen om det finns norrsken. Kameran samlar mer ljus än ögat, så svagt grönt syns på skärmen innan du ser det själv. Svep långsamt över himlen, särskilt mot norr.</p>
+            <p>Det går att fota i det här läget också, men bilden blir bättre med <strong>Norrsken</strong>-knappen — längre slutartid och lägre ISO ger skarpare gardiner och mindre brus. Scanning svarar på ”finns det?”, Norrsken på ”hur bra kan det bli?”.</p>
+          </div>
+        )}
         {motive === "lightpainting" && (
           <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300 space-y-2" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2"}>
             <div className="font-bold">🔦 Så gör du ett hjärta</div>
