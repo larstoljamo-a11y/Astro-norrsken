@@ -183,6 +183,7 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
             Var hamnar bilderna?
           </summary>
           <ul className={isRed ? "px-3 pb-3 pt-2 space-y-1.5 list-disc list-inside text-red-300/80 border-t border-red-900/30" : "px-3 pb-3 pt-2 space-y-1.5 list-disc list-inside text-slate-400 border-t border-slate-800/80"}>
+            <li>Expert RAW är en egen Samsung-app — har du den inte, ladda ner den gratis från Galaxy Store, eller använd Pro-läget i vanliga Kameran i stället. Inställningarna i guiden funkar i båda.</li>
             <li>Expert RAW sparar i ett eget album. Öppna Galleriet och sök ”Expert”, eller titta under Album.</li>
             <li>Vanliga Kameran/Pro-läget sparar i Kamera-albumet, sorterat på senaste.</li>
             <li>Syns bilden inte alls kan den vara sparad som bara RAW (.dng). Öppna Mina filer och sök ”dng”.</li>
