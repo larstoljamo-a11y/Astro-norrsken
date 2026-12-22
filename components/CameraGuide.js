@@ -178,6 +178,17 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
             <li>Ställ in slutartid, ISO, fokus och Kelvin i lugn och ro. Stäng delningen genom att dra linjen mellan apparna hela vägen till kanten, så kameran blir helskärm igen när du fotar.</li>
           </ol>
         </details>
+        <details className={isRed ? "mt-2 rounded-xl bg-red-950/20 border border-red-900/40 text-xs text-red-300/90" : "mt-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300"}>
+          <summary className={isRed ? "p-3 font-semibold text-red-300 cursor-pointer select-none" : "p-3 font-semibold text-slate-300 cursor-pointer select-none"}>
+            Var hamnar bilderna?
+          </summary>
+          <ul className={isRed ? "px-3 pb-3 pt-2 space-y-1.5 list-disc list-inside text-red-300/80 border-t border-red-900/30" : "px-3 pb-3 pt-2 space-y-1.5 list-disc list-inside text-slate-400 border-t border-slate-800/80"}>
+            <li>Expert RAW sparar i ett eget album. Öppna Galleriet och sök ”Expert”, eller titta under Album.</li>
+            <li>Vanliga Kameran/Pro-läget sparar i Kamera-albumet, sorterat på senaste.</li>
+            <li>Syns bilden inte alls kan den vara sparad som bara RAW (.dng). Öppna Mina filer och sök ”dng”.</li>
+            <li>Dela vidare gör du från bilden i galleriet: öppna bilden och tryck på dela-knappen.</li>
+          </ul>
+        </details>
       </div>
     </div>
   );
