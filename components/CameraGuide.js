@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 const PHONES = {
-  s25: { label: "Samsung S25 / Galaxy", mode: "Samsung S25 • Expert RAW / Pro-läge", focus: "Manuell 0.8 (Oändligt)" },
+  s25: { label: "Samsung S25 / Galaxy", mode: "Samsung S25 • Expert RAW / Pro-läge", focus: "MF längst till höger, 1.00 (oändligt)" },
   iphone: { label: "iPhone", mode: "iPhone • Nattläge / ProRAW", focus: "Oändligt (tryck & håll lås AF)" },
   pixel: { label: "Google Pixel", mode: "Google Pixel • Astro- / Pro-läge", focus: "Oändligt (Berg-ikonen)" },
   android: { label: "Annan Android", mode: "Android • Pro- / Manuellt läge", focus: "Manuell ∞ (Oändligt)" },
@@ -23,8 +23,8 @@ const GUIDES = {
     handheld: { shutter: "1/2 – 1 sek", iso: "ISO 3200 – 6400", kelvin: "4000K", lens: "1x Huvudkamera eller 0.6x Ultravidvinkel", tip: "Håll mobilen stadigt med båda händerna och svep långsamt. Ser du grönt på skärmen finns det norrsken." },
   },
   moon: {
-    tripod: { shutter: "1/250 – 1/500 sek", iso: "ISO 100 – 200", kelvin: "4800K", lens: "3x eller 5x Teleobjektiv", tip: "Månen är starkt belyst av solen. Sänk exponeringen rejält tills kratrarna syns." },
-    handheld: { shutter: "1/500 – 1/1000 sek", iso: "ISO 200 – 400", kelvin: "4800K", lens: "3x eller 5x Teleobjektiv", tip: "Snabb slutartid ger knivskarp måne på fri hand." },
+    tripod: { shutter: "1/250 – 1/500 sek", iso: "ISO 100 – 200", kelvin: "4800K", lens: "Teleobjektiv först (S25: 3x), zooma sen", tip: "Månen är starkt belyst av solen. Sänk exponeringen rejält tills kratrarna syns. Använd timer 5–10 sek på stativ så det hinner sluta darra." },
+    handheld: { shutter: "1/500 – 1/1000 sek", iso: "ISO 200 – 400", kelvin: "4800K", lens: "Teleobjektiv först (S25: 3x), zooma sen", tip: "Snabb slutartid ger knivskarp måne på fri hand." },
   },
   bluehour: {
     tripod: { shutter: "1/2 – 4 sek", iso: "ISO 50 – 100", kelvin: "4500K – 5200K", lens: "1x Huvudkamera eller 0.6x Vidvinkel", tip: "Lågt ISO ger helt brusfria bilder med djupblå himmel." },
@@ -138,6 +138,17 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
           💡 <strong>Tips:</strong> {guide.tip}
         </div>
 
+        {motive === "moon" && (
+          <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300 space-y-2" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2"}>
+            <div className="font-bold">🌙 Så slipper månen bli en vit lampa</div>
+            <ol className="space-y-1.5 list-decimal list-inside">
+              <li>Välj teleobjektivet först (S25: 3x) och zooma sedan. Nypzoom från 1x är bara digital beskärning.</li>
+              <li>Tryck på S och ISO i raden nere och ställ dem manuellt (gula värden). Annars står de på auto och ändrar sig själva.</li>
+              <li>Fokus: tryck på AF så det blir MF och dra reglaget längst till höger, till 1.00. Det är oändligt — det finns ingen bergssymbol att leta efter.</li>
+              <li>Använd inte Expert RAWs astro-läge till månen. Det är gjort för stjärnor med lång exponering, så månen bränns ut.</li>
+            </ol>
+          </div>
+        )}
         {motive === "aurorascan" && (
           <div className={isRed ? "p-3 rounded-xl bg-red-950/30 border border-red-900/40 text-xs text-red-300 space-y-2" : "p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2"}>
             <div className="font-bold">🔭 Aurora scanning — finns det norrsken?</div>
@@ -164,10 +175,10 @@ export default function CameraGuide({ moonIllumination, redMode, onToggleRedMode
             </details>
           </div>
         )}
-                    <label className={isRed ? "mt-2 w-full py-3.5 rounded-xl border border-red-600/70 bg-red-900/80 text-red-100 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition" : "mt-2 w-full py-3.5 rounded-xl border border-emerald-500/60 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow active:scale-95 transition"}>
-          <span>📷 Öppna Kamera-app</span>
-          <input type="file" accept="image/*" capture="environment" className="hidden" />
-        </label>
+        <div className={isRed ? "mt-2 p-3.5 rounded-xl border border-red-600/70 bg-red-900/40 text-red-100 text-sm text-center space-y-1" : "mt-2 p-3.5 rounded-xl border border-emerald-500/60 bg-emerald-950/40 text-white text-sm text-center space-y-1"}>
+          <div className="font-bold">📷 Ta bilden i {phone === "s25" ? "Expert RAW eller Pro-läget" : phone === "iphone" ? "Kameran" : "Pro-läget i Kameran"}</div>
+          <div className={isRed ? "text-xs text-red-300/90" : "text-xs text-slate-300"}>Guiden ger siffrorna — öppna kameraappen själv och ställ in dem där, så sparas bilden i albumet.</div>
+        </div>
    <details className={isRed ? "mt-2 rounded-xl bg-red-950/20 border border-red-900/40 text-xs text-red-300/90" : "mt-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300"}>
           <summary className={isRed ? "p-3 font-semibold text-red-300 cursor-pointer select-none" : "p-3 font-semibold text-slate-300 cursor-pointer select-none"}>
             Tips: delad skärm
